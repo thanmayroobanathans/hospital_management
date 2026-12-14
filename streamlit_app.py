@@ -5,6 +5,7 @@ It imports and reuses the helpers/constants from hospital_management.py
 code powers both the console program and this website.
 """
 import csv
+import os
 import statistics
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -44,14 +45,16 @@ if "receipt" not in st.session_state:
 
 if not st.session_state.auth:
     st.title("🏥 City Hospital Management")
+    if not os.environ.get(hm.PASSWORD_ENV):
+        st.error(f"Login is disabled: set the {hm.PASSWORD_ENV} environment variable and restart.")
+        st.stop()
     pw = st.text_input("Password", type="password")
     if st.button("Unlock"):
-        if pw.strip() == hm.PASSWORD:
+        if hm.check_password(pw):
             st.session_state.auth = True
             st.rerun()
         else:
             st.error("Invalid password.")
-    st.caption("Demo password: 12345")
     st.stop()
 
 st.title("🏥 City Hospital Management")

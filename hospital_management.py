@@ -1,12 +1,15 @@
 from prettytable import PrettyTable
 from datetime import datetime
 import csv
+import getpass
+import hmac
 import os
 import re
 import statistics
 from collections import Counter, defaultdict
 
-PASSWORD = '12345'  # fine for a school project; use hashing/env vars for real use
+# The password comes from the environment, never from the source. Unset or empty = no access.
+PASSWORD_ENV = 'HOSPITAL_PASSWORD'
 
 PATIENT_FILE = 'patients.csv'
 DOCTOR_FILE = 'doctor.csv'
@@ -525,9 +528,20 @@ def reportsmenu():
             print('invalid option')
 
 
+def check_password(candidate):
+    """True only if HOSPITAL_PASSWORD is set and matches; constant-time compare."""
+    expected = os.environ.get(PASSWORD_ENV, '')
+    if not expected or not isinstance(candidate, str):
+        return False
+    return hmac.compare_digest(candidate.strip().encode(), expected.encode())
+
+
 def authorization():
-    password = input('Enter the password :').strip()
-    if password == PASSWORD:
+    if not os.environ.get(PASSWORD_ENV):
+        print(f'Access denied: set the {PASSWORD_ENV} environment variable first.')
+        return False
+    password = getpass.getpass('Enter the password :')  # not echoed to the terminal
+    if check_password(password):
         print('Access Granted.')
         return True
     print('Invalid password.')

@@ -2,7 +2,7 @@
 
 A hospital management system for patients, doctors, pharmacy stock and sales, with reports. It comes in two interfaces sharing the same CSV data files: a password-protected command-line program and a Streamlit web app.
 
-> This is a school project. It stores data in plain CSV files and uses a fixed password; it is not suitable for real patient data.
+> This is a school project. It stores data in plain CSV files with a single shared password; it is not suitable for real patient data.
 
 ## Requirements
 
@@ -17,21 +17,25 @@ A `.devcontainer/` configuration is included for GitHub Codespaces or VS Code De
 
 ## Getting started
 
+**Password:** both interfaces read the password from the `HOSPITAL_PASSWORD` environment variable. There is no default: if it is unset or empty, every login is refused. Set it in your shell (not in a committed file), for example:
+
+```sh
+read -rs HOSPITAL_PASSWORD && export HOSPITAL_PASSWORD
+```
+
+In GitHub Codespaces, add it as a Codespaces secret named `HOSPITAL_PASSWORD`.
+
 **Command line:**
 
 ```sh
-python3 hospital_management-1.py
+python3 hospital_management.py
 ```
-
-The default password is `12345`, set by `PASSWORD` at the top of the file.
 
 **Web app:**
 
 ```sh
 streamlit run streamlit_app.py
 ```
-
-See *Known issues* before running the web app.
 
 ## Features
 
@@ -51,7 +55,16 @@ See *Known issues* before running the web app.
 
 The files are created with headers if missing, and ship with sample records.
 
-## Known issues
+## Tests
 
-- **The Streamlit app does not start.** `streamlit_app.py` runs `import hospital_management as hm`, but the module file is named `hospital_management-1.py`, and Python cannot import a name containing a hyphen (`ModuleNotFoundError: No module named 'hospital_management'`). Renaming the file to `hospital_management.py` would fix the import.
-- The password is hard-coded in the source; a real deployment would read a hashed secret from the environment.
+```sh
+pip install pytest
+python -m pytest tests
+```
+
+The tests run in a temporary folder and never touch the CSV files. The Streamlit tests are skipped if `streamlit` is not installed.
+
+## Known limitations
+
+- One shared password for all users, with no lockout after failed attempts.
+- `.devcontainer/devcontainer.json` starts Streamlit with CORS and XSRF protection turned off (`--server.enableCORS false --server.enableXsrfProtection false`), so drop those flags outside Codespaces.
